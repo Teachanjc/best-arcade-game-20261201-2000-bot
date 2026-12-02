@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -8,8 +8,11 @@ const out = process.env.MAKEFUN_OUTPUT_DIR
   ? resolve(process.env.MAKEFUN_OUTPUT_DIR)
   : '/output';
 
-rmSync(out, { recursive: true, force: true });
-mkdirSync(out, { recursive: true });
+if (existsSync(out)) {
+  for (const entry of readdirSync(out)) rmSync(join(out, entry), { recursive: true, force: true });
+} else {
+  mkdirSync(out, { recursive: true });
+}
 cpSync(join(root, 'game'), join(out, 'game'), { recursive: true });
 cpSync(join(root, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, {
